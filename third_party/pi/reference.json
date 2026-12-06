@@ -1,0 +1,32 @@
+{
+  "purpose": "Unmodified upstream sources used only to generate compatibility test fixtures",
+  "files": [
+    {
+      "sha256": "0e12aa6ddbc5c18ae8d93499c695e812f76eac9b2d97cd9b91846d2a7837d6dc",
+      "file": "edit-diff.ts"
+    },
+    {
+      "sha256": "8c40365f7c50b60ba27084f028ae7734b5ddba18a91b8aa29d939ed6d2aad7f2",
+      "file": "edit.ts"
+    },
+    {
+      "sha256": "d590d463083fb909aa3d20134825b3455b6d92a447ed1e8fa20ccebc5695a778",
+      "file": "read.ts"
+    },
+    {
+      "sha256": "bb323f9607c499115b532021f4f0163c6df04d834aee9c32c3c77b273bd2d7c6",
+      "file": "text.ts"
+    },
+    {
+      "sha256": "56cd5c5e493bb6ebfbfd75d81fac150ea58e72c43b5f5205f0c474c2bce85bb7",
+      "file": "truncate.ts"
+    },
+    {
+      "sha256": "b93b6a83eaee6959ae713934bbcdba834a39b023694a3ca986c73b331f771a3d",
+      "file": "write.ts"
+    }
+  ],
+  "repository": "https://github.com/earendil-works/pi",
+  "diff_version": "8.0.4",
+  "commit": "0ae0abb12b3859164f626510537d14c495b26763"
+}
