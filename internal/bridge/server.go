@@ -4,6 +4,7 @@ import (
 	"context"
 	"embed"
 	"fmt"
+	"io"
 	"io/fs"
 	"net"
 	"net/http"
@@ -251,6 +252,25 @@ func (a *App) AdminHandler() http.Handler {
 }
 
 func (a *App) Run(ctx context.Context) error {
+	return a.run(ctx, nil)
+}
+
+// RunWithNgrok reserves both app ports first, prepares the public URL, then
+// starts serving. A second launcher cannot start another tunnel for this app.
+func (a *App) RunWithNgrok(ctx context.Context, progress io.Writer) error {
+	return a.run(ctx, func() error {
+		oldURL := a.Store.Config().PublicURL
+		if err := a.Tunnel.StartNgrok(ctx, a.Store, progress); err != nil {
+			return err
+		}
+		if oldURL != a.Store.Config().PublicURL {
+			return a.OAuth.RevokeAll()
+		}
+		return nil
+	})
+}
+
+func (a *App) run(ctx context.Context, prepare func() error) error {
 	a.ctx = ctx
 	c := a.Store.Config()
 	pub, err := net.Listen("tcp", c.Listen)
@@ -263,6 +283,12 @@ func (a *App) Run(ctx context.Context) error {
 		return err
 	}
 	defer admin.Close()
+	defer a.Tunnel.Stop()
+	if prepare != nil {
+		if err := prepare(); err != nil {
+			return err
+		}
+	}
 	servers := []*http.Server{{Handler: a.PublicHandler(), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16 * 1024, BaseContext: func(net.Listener) context.Context { return ctx }}, {Handler: a.AdminHandler(), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16 * 1024, BaseContext: func(net.Listener) context.Context { return ctx }}}
 	errs := make(chan error, 2)
 	go func() { errs <- servers[0].Serve(pub) }()

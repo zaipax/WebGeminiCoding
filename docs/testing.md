@@ -16,6 +16,7 @@ bash scripts/test.sh batch-write
 bash scripts/test.sh http
 bash scripts/test.sh diagnostics
 bash scripts/test.sh tunnel
+bash scripts/test.sh launcher
 bash scripts/test.sh compatibility
 bash scripts/test.sh audit
 bash scripts/test.sh i18n
@@ -30,6 +31,8 @@ docker run --rm --cpus=4 --memory=3g --pids-limit=256 \
   -v "$PWD:/workspace" -w /workspace \
   golang:1.26-bookworm bash scripts/test.sh http
 ```
+
+The launcher group uses a synthetic ngrok process and local HTTP/ZIP fixtures. It covers download failure and archive handling, actual URL persistence before serving, existing workspace preservation, duplicate startup, admin stop, cancellation, and token redaction. No public tunnel or real account is used. On Windows, run go test -count=1 -timeout=90s -run ^TestLauncher ./internal/bridge to also exercise native process cleanup and the PowerShell 5 launcher in a path containing spaces and Chinese characters.
 
 ## UI and language tests
 

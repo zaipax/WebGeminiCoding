@@ -89,11 +89,20 @@ func (t *Tunnel) Start(parent context.Context, s *Store) error {
 	if err = os.WriteFile(path, []byte(data), 0600); err != nil {
 		return err
 	}
-	ctx, cancel := context.WithCancel(parent)
 	args := []string{"start", "--all", "--config", path}
 	if c.Tunnel.Provider == "frp" {
 		args = []string{"-c", path}
 	}
+	return t.startLocked(parent, exe, args, c.Tunnel.Provider)
+}
+
+// The caller holds mu. Both manual and automatic tunnels share process cleanup
+// and status so the admin page can stop a tunnel started by the launcher.
+func (t *Tunnel) startLocked(parent context.Context, exe string, args []string, provider string) error {
+	if t.cmd != nil {
+		return errors.New("隧道已启动，请先停止")
+	}
+	ctx, cancel := context.WithCancel(parent)
 	cmd := exec.CommandContext(ctx, exe, args...)
 	cmd.WaitDelay = 2 * time.Second
 	out := &cappedOutput{}
@@ -110,7 +119,7 @@ func (t *Tunnel) Start(parent context.Context, s *Store) error {
 	t.output = out
 	t.done = make(chan struct{})
 	done := t.done
-	t.status = TunnelStatus{Running: true, Provider: c.Tunnel.Provider, Started: &now}
+	t.status = TunnelStatus{Running: true, Provider: provider, Started: &now}
 	go func() {
 		err := cmd.Wait()
 		cleanup()

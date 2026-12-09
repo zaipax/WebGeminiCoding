@@ -16,7 +16,19 @@ A small Go MCP server that lets Gemini on the web work with directories on your 
 
 ## Quick start
 
-Requirements: Go **1.26.3 or later**, and Git Bash on Windows. Install ngrok or frpc separately if you need a public endpoint.
+Requirements: Go **1.26.3 or later** to build from source, and Git Bash for Windows Bash commands.
+
+### Windows one-click startup
+
+Double-click `start.cmd` in the project root. It builds the app if missing or outdated (using your installed Go), locates ngrok or downloads the official Windows ZIP into the private config directory, starts the MCP tunnel, saves its actual HTTPS URL, and starts the app. A previously configured ngrok URL is reused. Open **http://127.0.0.1:8766** and sign in with the Admin key printed in the window.
+
+On first use, paste your [ngrok Authtoken](https://dashboard.ngrok.com/get-started/your-authtoken) when prompted; input is hidden. Later launches reuse the saved token. `NGROK_AUTHTOKEN` can override it. Keep the window open; **Ctrl+C** stops both the app and its ngrok process. The dashboard can also stop/restart the tunnel. A failed launch preserves the previous public URL, and a duplicate launch leaves existing processes alone. Workspaces and credentials are preserved; changing the public URL requires reconnecting Gemini.
+
+Use `start.cmd -DataDirectory C:/private/WebGeminiCoding` for a different private config directory. An existing executable must support `-ngrok`; otherwise Go is needed to rebuild it. You can also run `webgemini.exe -ngrok` directly with a saved token or `NGROK_AUTHTOKEN`. See [ngrok's official Windows download](https://ngrok.com/download/windows) and [agent API](https://ngrok.com/docs/gateway/agent/api).
+
+### Manual startup
+
+Install ngrok or frpc separately for a manually configured public endpoint.
 
 ```bash
 git clone https://github.com/zaipax/WebGeminiCoding.git
@@ -71,7 +83,7 @@ Approval returns through a same-origin page before navigating back to Gemini. A 
 3. Save the HTTPS base URL in **Connection**. In **Public tunnel**, select frp and enter the frpc executable, server, control port, token, certificate, and key paths.
 4. Save and start, or download the config and run `frpc -c frpc.toml`.
 
-The config uses frpc's `https2http` plugin to forward HTTPS to `127.0.0.1:8765`. The app manages only processes it starts; it does not install tunnel software, configure your server, or issue certificates. See [frp HTTPS setup](https://gofrp.org/en/docs/examples/https2http/) and [ngrok config](https://ngrok.com/docs/gateway/agent/config/v3).
+The config uses frpc's `https2http` plugin to forward HTTPS to `127.0.0.1:8765`. The app manages only processes it starts. One-click startup can download ngrok on Windows; manual mode requires a separate install. It does not configure your server or issue certificates. See [frp HTTPS setup](https://gofrp.org/en/docs/examples/https2http/) and [ngrok config](https://ngrok.com/docs/gateway/agent/config/v3).
 
 ## Tool API
 

@@ -19,6 +19,23 @@
 
 ## 本机启动
 
+### Windows 一键启动（自动配置 ngrok）
+
+双击项目根目录的 `start.cmd`。脚本会依次完成：
+
+1. 检查项目程序；程序缺失或源码更新时，使用已安装的 Go 自动构建。
+2. 复用已配置的 ngrok、本程序已下载的 ngrok 或 PATH 中的 ngrok；没有时，从 [ngrok 官网](https://ngrok.com/download/windows)下载并解压。
+3. 启动 ngrok，转发本机 MCP 端口，获取实际 HTTPS 地址并保存到“连接设置”。已配置 ngrok 域名时继续使用该域名。
+4. 自动启动项目。打开 <http://127.0.0.1:8766>，使用窗口显示的管理密钥登录。Gemini 连接地址是窗口中的公网地址加 `/mcp`。
+
+第一次没有保存 ngrok Authtoken 时，脚本会提示输入，输入内容不显示；可从 [ngrok 控制台](https://dashboard.ngrok.com/get-started/your-authtoken)复制。之后自动使用已保存的密钥，也支持 `NGROK_AUTHTOKEN` 环境变量。下载的程序保存在私有配置目录的 `bin/ngrok.exe`，不会写入代码仓库。
+
+保持启动窗口打开，按 **Ctrl+C** 退出，项目和本次启动的 ngrok 会一起停止。管理页也可停止／重新启动隧道。启动失败时会显示原因，不会把未成功获取的域名写入配置。重复启动不会关闭已有进程；请先退出原来的项目窗口。已有开放目录、权限和连接密钥会保留；公网域名变化时，Gemini 需要重新连接授权。
+
+源码构建需要 Go 1.26.3 或更新版本；已有支持 `-ngrok` 的程序时可直接使用。可执行 `start.cmd -DataDirectory C:/private/WebGeminiCoding` 使用其他配置目录。命令行也可运行 `webgemini.exe -ngrok`；首次使用需先设置 Authtoken 环境变量或通过脚本输入。
+
+### 手动启动
+
 已经构建时，直接运行 `dist/webgemini.exe`，保持启动窗口打开。默认不开放任何目录、不启动公网隧道。
 
 从源码运行，需要 Go 1.26.3 或更新版本。在 **Git Bash** 中执行：
@@ -77,7 +94,7 @@ ngrok 免费入口可能为浏览器类型的 GET 请求返回提示页，而不
 3. “连接设置”填入 `https://你的域名`。“公网隧道”选择 frp，填写 `frpc.exe` 路径、服务器地址、连接端口、Token、证书与私钥的本机绝对路径。
 4. 保存后启动。生成的配置使用 frpc `https2http` 插件，将 HTTPS 转到 `127.0.0.1:8765`。也可下载配置后运行 `frpc -c frpc.toml`。
 
-程序只管理自己的 ngrok／frpc 子进程，不安装隧道软件、不修改服务器配置、不申请证书。参考 [frp HTTPS 配置](https://gofrp.org/en/docs/examples/https2http/) 和 [ngrok v3 配置](https://ngrok.com/docs/gateway/agent/config/v3)。
+程序只管理自己的 ngrok／frpc 子进程；手动模式需自行安装隧道软件，一键启动可自动下载 Windows 版 ngrok。不修改服务器配置、不申请证书。参考 [frp HTTPS 配置](https://gofrp.org/en/docs/examples/https2http/) 和 [ngrok v3 配置](https://ngrok.com/docs/gateway/agent/config/v3)。
 
 ## 其他 MCP 客户端
 
